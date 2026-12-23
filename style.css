@@ -1,6 +1,7 @@
 body {
   margin: 0;
   overflow: hidden;
+  background: #000;
   font-family: Arial, sans-serif;
 }
 
@@ -8,14 +9,30 @@ canvas {
   position: fixed;
   top: 0;
   left: 0;
+  touch-action: none;
 }
 
-.controls {
+.hud {
   position: fixed;
-  top: 20px;
   left: 20px;
-  color: white;
-  background: rgba(0, 0, 0, 0.801);
-  padding: 10px;
-  border-radius: 5px;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.hud button {
+  pointer-events: auto;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font: inherit;
 }
