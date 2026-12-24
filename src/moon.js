@@ -39,7 +39,7 @@ const fragment = /* glsl */ `
     float mu = max(dot(smoothN, V), 0.05);
     float light = 2.0 * mu0 / (mu0 + mu) * smoothstep(-0.02, 0.12, dot(smoothN, sunDir));
     vec3 albedo = texture2D(map, vUv).rgb;
-    gl_FragColor = vec4(albedo * (light * 1.25 + vec3(0.004, 0.006, 0.012)), 1.0);
+    gl_FragColor = vec4(albedo * (light * 0.85 + vec3(0.002, 0.003, 0.006)), 1.0);
   }
 `;
 

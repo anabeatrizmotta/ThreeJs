@@ -48,8 +48,8 @@ const surfaceFragment = /* glsl */ `
     float shadow = texture2D(cloudMap, vUv - vec2(cloudOffset, 0.0) + toSun * 0.0025).a;
 
     vec3 albedo = texture2D(dayMap, vUv).rgb;
-    vec3 color = albedo * diffuse * 2.1 * (1.0 - 0.55 * shadow);
-    color += albedo * 0.004;
+    vec3 color = albedo * diffuse * 1.5 * (1.0 - 0.55 * shadow);
+    color += albedo * 0.0015;
 
     // reflexo do Sol no oceano
     vec3 H = normalize(sunDir + V);
@@ -59,14 +59,14 @@ const surfaceFragment = /* glsl */ `
 
     // luzes das cidades no lado noturno
     // o mapa noturno tem continentes azulados ao fundo: só o canal vermelho isola as cidades
-    float city = smoothstep(0.03, 0.6, texture2D(nightMap, vUv).r);
-    color += vec3(1.0, 0.72, 0.4) * city * 2.0 * (1.0 - smoothstep(-0.18, 0.08, geo)) * (1.0 - 0.8 * shadow);
+    float city = smoothstep(0.02, 0.35, texture2D(nightMap, vUv).r);
+    color += vec3(1.0, 0.55, 0.22) * city * 2.6 * (1.0 - smoothstep(-0.18, 0.08, geo)) * (1.0 - 0.8 * shadow);
 
     // tom quente no terminador e névoa azulada na borda
     float dusk = smoothstep(-0.15, 0.05, geo) * (1.0 - smoothstep(0.05, 0.35, geo));
     color += albedo * vec3(0.5, 0.18, 0.04) * dusk * 0.6;
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-    color = mix(color, vec3(0.2, 0.48, 1.0) * 0.9, fresnel * smoothstep(0.0, 0.4, geo) * 0.85);
+    color = mix(color, vec3(0.12, 0.24, 0.38), fresnel * smoothstep(0.0, 0.4, geo) * 0.85);
 
     gl_FragColor = vec4(color, 1.0);
   }
@@ -84,7 +84,7 @@ const cloudFragment = /* glsl */ `
     float cover = texture2D(cloudMap, vUv).a;
     float geo = dot(N, sunDir);
     vec3 tint = mix(vec3(1.0, 0.55, 0.32), vec3(1.0), smoothstep(0.0, 0.35, geo));
-    vec3 color = tint * max(geo + 0.08, 0.0) * 1.35 + vec3(0.002, 0.003, 0.006);
+    vec3 color = tint * max(geo + 0.08, 0.0) * 0.9 + vec3(0.0008, 0.001, 0.002);
     float limb = smoothstep(0.0, 0.25, dot(N, V));
     gl_FragColor = vec4(color, cover * 0.95 * mix(0.5, 1.0, limb));
   }
@@ -103,7 +103,7 @@ const atmosphereFragment = /* glsl */ `
     float density = exp(-height / 0.017) * (1.0 - smoothstep(0.05, 0.08, height));
     float sun = dot(normalize(offset), sunDir);
     float lit = smoothstep(-0.25, 0.35, sun);
-    vec3 color = mix(vec3(1.0, 0.38, 0.12), vec3(0.22, 0.5, 1.0), smoothstep(-0.05, 0.3, sun));
+    vec3 color = mix(vec3(0.55, 0.06, 0.03), vec3(0.14, 0.27, 0.42), smoothstep(-0.05, 0.3, sun));
     float forward = 1.0 + 1.5 * pow(max(dot(ray, sunDir), 0.0), 8.0);
     gl_FragColor = vec4(color * density * lit * forward * 1.25, 1.0);
   }
@@ -160,8 +160,8 @@ export function createEarth(loader, sunDir, radius, anisotropy) {
   return {
     group,
     update(time) {
-      surface.rotation.y = start + time * 0.025;
-      clouds.rotation.y = start + time * 0.029;
+      surface.rotation.y = start + time * 0.012;
+      clouds.rotation.y = start + time * 0.015;
       uniforms.cloudOffset.value = (clouds.rotation.y - surface.rotation.y) / (Math.PI * 2);
     },
   };

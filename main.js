@@ -4,6 +4,8 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { gradeShader } from './src/grade.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createEarth } from './src/earth.js';
 import { createMoon } from './src/moon.js';
@@ -11,7 +13,7 @@ import { createStars, createSun } from './src/sky.js';
 
 const EARTH_RADIUS = 10;
 const MOON_RADIUS = EARTH_RADIUS * (1737 / 6371) * 1.25; // proporção real, um pouco ampliada
-const MOON_ORBIT_SPEED = 0.004; // rad/s
+const MOON_ORBIT_SPEED = 0.002; // rad/s
 
 const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg'), antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -25,17 +27,17 @@ const sky = loader.load(`${import.meta.env.BASE_URL}textures/night-sky.png`);
 sky.mapping = THREE.EquirectangularReflectionMapping;
 sky.colorSpace = THREE.SRGBColorSpace;
 scene.background = sky;
-scene.backgroundIntensity = 0.35;
+scene.backgroundIntensity = 0.12;
 
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 2000);
 // em telas verticais a câmera começa mais longe para a Terra caber inteira
 const portraitFactor = Math.max(1, 0.85 / camera.aspect);
 camera.position.set(0, 6, 40).multiplyScalar(portraitFactor);
 
-const sunDir = new THREE.Vector3(-0.85, 0.2, 0.42).normalize();
+const sunDir = new THREE.Vector3(-0.88, 0.16, -0.32).normalize();
 const earth = createEarth(loader, sunDir, EARTH_RADIUS, renderer.capabilities.getMaxAnisotropy());
 const moon = createMoon(loader, sunDir, MOON_RADIUS, renderer.capabilities.getMaxAnisotropy());
-scene.add(earth.group, moon, createStars(), createSun(sunDir));
+scene.add(earth.group, moon, createStars(3500), createSun(sunDir));
 
 // posição inicial da Lua: atrás da Terra, visível acima e ao lado
 const moonStart = window.innerWidth >= window.innerHeight
@@ -97,6 +99,8 @@ composer.setSize(window.innerWidth, window.innerHeight);
 composer.addPass(new RenderPass(scene, camera));
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.35, 0.5, 0.95));
 composer.addPass(new OutputPass());
+const grade = new ShaderPass(gradeShader);
+composer.addPass(grade);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -119,7 +123,7 @@ renderer.setAnimationLoop(() => {
     const target = view.body.position;
     desired.subVectors(camera.position, controls.target).setLength(view.distance);
     // na Lua, a câmera vai para o lado iluminado pelo Sol
-    if (view === views.moon) desired.copy(sunDir).applyAxisAngle(THREE.Object3D.DEFAULT_UP, 0.55).multiplyScalar(view.distance);
+    if (view === views.moon) desired.copy(sunDir).applyAxisAngle(THREE.Object3D.DEFAULT_UP, 1.35).multiplyScalar(view.distance);
     desired.add(target);
     controls.target.lerp(target, ease);
     camera.position.lerp(desired, ease);
@@ -138,5 +142,6 @@ renderer.setAnimationLoop(() => {
   controls.update();
   camera.rotateY(-mouse.x * 0.015);
   camera.rotateX(-mouse.y * 0.015);
+  grade.uniforms.time.value = time;
   composer.render();
 });

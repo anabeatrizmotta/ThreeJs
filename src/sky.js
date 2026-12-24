@@ -74,7 +74,7 @@ export function createSun(sunDir) {
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.SpriteMaterial({ map, depthWrite: false, blending: THREE.AdditiveBlending });
-  material.color.multiplyScalar(4);
+  material.color.multiplyScalar(1.6);
   const sprite = new THREE.Sprite(material);
   sprite.position.copy(sunDir).multiplyScalar(800);
   sprite.scale.setScalar(140);
