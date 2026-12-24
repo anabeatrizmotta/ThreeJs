@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Mapa fotográfico da Lua, com relevo derivado do próprio mapa.
+// Mapa fotográfico da Lua com mapa de relevo (normal map).
 const vertex = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vNormalW, vPosW, vEast, vNorth;
@@ -19,19 +19,15 @@ const vertex = /* glsl */ `
 `;
 
 const fragment = /* glsl */ `
-  uniform sampler2D map;
+  uniform sampler2D map, normalMap;
   uniform vec3 sunDir;
   varying vec2 vUv;
   varying vec3 vNormalW, vPosW, vEast, vNorth;
 
-  float height(vec2 uv) { return dot(texture2D(map, uv).rgb, vec3(0.333)); }
-
   void main() {
     vec3 smoothN = normalize(vNormalW);
-    vec2 e = vec2(1.0 / 1024.0, 1.0 / 512.0);
-    float dx = height(vUv + vec2(e.x, 0.0)) - height(vUv - vec2(e.x, 0.0));
-    float dy = height(vUv + vec2(0.0, e.y)) - height(vUv - vec2(0.0, e.y));
-    vec3 N = normalize(smoothN - (normalize(vEast) * dx + normalize(vNorth) * dy) * 2.5);
+    vec3 t = texture2D(normalMap, vUv).xyz * 2.0 - 1.0;
+    vec3 N = normalize((normalize(vEast) * t.x + normalize(vNorth) * t.y) * 1.8 + smoothN * t.z);
     vec3 V = normalize(cameraPosition - vPosW);
 
     // Lommel-Seeliger: a Lua quase não escurece nas bordas
@@ -39,20 +35,25 @@ const fragment = /* glsl */ `
     float mu = max(dot(smoothN, V), 0.05);
     float light = 2.0 * mu0 / (mu0 + mu) * smoothstep(-0.02, 0.12, dot(smoothN, sunDir));
     vec3 albedo = texture2D(map, vUv).rgb;
-    gl_FragColor = vec4(albedo * (light * 0.85 + vec3(0.002, 0.003, 0.006)), 1.0);
+    gl_FragColor = vec4(albedo * (light * 1.35 + vec3(0.002, 0.003, 0.006)), 1.0);
   }
 `;
 
 export function createMoon(loader, sunDir, radius, anisotropy) {
-  const map = loader.load(`${import.meta.env.BASE_URL}textures/moon_1024.jpg`);
+  const load = (file) => {
+    const texture = loader.load(`${import.meta.env.BASE_URL}textures/${file}`);
+    texture.anisotropy = anisotropy;
+    return texture;
+  };
+  const map = load('moon.jpg');
   map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = anisotropy;
+  const normalMap = load('moon-normal.jpg');
 
-  const geometry = new THREE.SphereGeometry(radius, 128, 96);
+  const geometry = new THREE.SphereGeometry(radius, 192, 128);
   geometry.rotateY(-Math.PI / 2); // lado visível voltado para +Z, que o lookAt aponta para a Terra
 
   return new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-    uniforms: { map: { value: map }, sunDir: { value: sunDir } },
+    uniforms: { map: { value: map }, normalMap: { value: normalMap }, sunDir: { value: sunDir } },
     vertexShader: vertex,
     fragmentShader: fragment,
   }));
