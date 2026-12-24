@@ -34,7 +34,7 @@ camera.position.set(0, 6, 40).multiplyScalar(portraitFactor);
 
 const sunDir = new THREE.Vector3(-0.85, 0.2, 0.42).normalize();
 const earth = createEarth(loader, sunDir, EARTH_RADIUS, renderer.capabilities.getMaxAnisotropy());
-const moon = createMoon(sunDir, MOON_RADIUS);
+const moon = createMoon(loader, sunDir, MOON_RADIUS, renderer.capabilities.getMaxAnisotropy());
 scene.add(earth.group, moon, createStars(), createSun(sunDir));
 
 // posição inicial da Lua: atrás da Terra, visível acima e ao lado

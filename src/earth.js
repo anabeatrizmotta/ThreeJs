@@ -156,7 +156,7 @@ export function createEarth(loader, sunDir, radius, anisotropy) {
   const group = new THREE.Group();
   group.add(tilted, atmosphere);
 
-  const start = THREE.MathUtils.degToRad(-35); // começa com o Brasil de frente
+  const start = THREE.MathUtils.degToRad(-48); // começa com o Brasil de frente
   return {
     group,
     update(time) {
